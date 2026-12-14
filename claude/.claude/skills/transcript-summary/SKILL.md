@@ -255,18 +255,11 @@ Before saving, check each item:
 
 Save the summary as a new Markdown file.
 
-Default output location:
+Output location (keep the folder structure):
 
-`{vault}/summaries/`
-
-Default filename:
-
-`{source-basename}-summary.md`
-
-Filename suggestion:
-
-- Remove overly long `[BV...]` identifiers and transcription timestamps when they make the filename hard to read.
-- Keep the video title and `-summary.md`.
+- If the transcript files are in `{parent}/{dirname}/`, save the summary as `{parent}/{dirname}-summary.md`.
+- The summary is named after the directory containing the transcript, not the transcript filename, and is placed in that directory's parent.
+- Example: transcripts in `A/.../B/` → summary at `A/.../B-summary.md`.
 
 If the destination directory does not exist, create it.
 
