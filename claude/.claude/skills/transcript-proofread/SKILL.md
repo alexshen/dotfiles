@@ -20,7 +20,7 @@ This is a correction workflow. It is NOT summarization, translation, rewriting, 
 4. **Structure preservation**: never change SRT cue indices, timestamps, cue count, or ordering; never re-time.
 5. **No fabrication**: never guess a name, number, or term into the text. If the evidence is insufficient, leave it unchanged and flag it.
 6. **Traceability**: every changed string must appear in the correction report. No unlogged edits.
-7. **Reversible in-place edits**: modify source files in place by default, but always create a `.bak` backup first; never overwrite an existing backup without consent.
+7. **In-place edits without backups**: modify source files directly in place; do not create `.bak` or other backup files beside the source files.
 8. **No collateral editing**: do not remove filler, false starts, repetitions, colloquialisms, or dialect; do not normalize style.
 
 ## Input
@@ -128,14 +128,9 @@ Classify each candidate as:
 
 Only **Apply** changes go into the edited files. **Flag** items go into the report's review section.
 
-### Step 4: Back up and apply corrections
+### Step 4: Apply corrections
 
-Before editing, create a backup for every source file that will be modified:
-
-- `{name}.txt` → `{name}.txt.bak`
-- `{name}.srt` → `{name}.srt.bak`
-
-If a `.bak` file already exists, do not overwrite it; use a timestamped name such as `{name}.txt.bak-YYYYMMDD-HHMMSS` or `{name}.srt.bak-YYYYMMDD-HHMMSS`, or ask the user.
+Do not create backup files beside the source files. Before editing, save an ephemeral snapshot of each source file in a system temporary directory (for example `mktemp -d`), used only for verification in Step 5 and deleted afterwards.
 
 Then edit the source files in place.
 
@@ -166,10 +161,10 @@ Cross-format rule:
 Run the SRT structure validator that ships with this skill:
 
 ```bash
-python3 <skill-dir>/scripts/validate_srt.py "<backup.srt>" "{name}.srt"
+python3 <skill-dir>/scripts/validate_srt.py "<snapshot.srt>" "{name}.srt"
 ```
 
-Replace `<skill-dir>` with the directory containing this `SKILL.md`. `<backup.srt>` is the backup created in Step 4, normally `{name}.srt.bak`. The source file now contains the corrections. The validator checks:
+Replace `<skill-dir>` with the directory containing this `SKILL.md`. `<snapshot.srt>` is the ephemeral pre-edit snapshot created in Step 4. The source file now contains the corrections. The validator checks:
 
 - both files parse as SubRip;
 - same cue count;
@@ -180,7 +175,7 @@ Replace `<skill-dir>` with the directory containing this `SKILL.md`. `<backup.sr
 
 Then:
 
-- Run `diff -u "<backup.txt>" "{name}.txt"`. Every hunk must correspond to a logged correction.
+- Run `diff -u "<snapshot.txt>" "{name}.txt"`. Every hunk must correspond to a logged correction.
 - If separate corrected copies were requested, compare the untouched source files with `{basename}-proofread.txt` / `{basename}-proofread.srt` instead.
 - Confirm no cue was added, removed, merged, split, or re-timed.
 - Confirm TXT and SRT use the same replacement for shared text.
@@ -188,6 +183,8 @@ Then:
 - Confirm encoding and line endings were preserved.
 
 Any diff that is not in the report is a defect: either log it or revert it.
+
+Delete the ephemeral snapshots after verification. Do not leave backup files in the source directory.
 
 ### Step 6: Write the correction report
 
@@ -209,7 +206,6 @@ proofread_date: YYYY-MM-DD
 
 - 源文件：
 - 修改后文件（原地）：
-- 备份文件：
 - 语言：
 - 时长 / cue 数量：
 - 已应用修改：N 处（唯一替换 M 条）
@@ -221,7 +217,7 @@ proofread_date: YYYY-MM-DD
 - TXT 与 SRT 使用同一套修正。
 - SRT 的时间轴与 cue 结构未改动。
 - 无法确认的内容保持原样并列入待确认。
-- 默认原地修改；修改前已为每个源文件创建 `.bak` 备份。
+- 直接原地修改源文件，不创建备份文件。
 
 ## 3. 修改清单
 
@@ -261,24 +257,22 @@ Report rules:
 
 ## Output Files
 
-Default: modify the source files in place, after creating backups.
+Default: modify the source files directly in place, without creating backup files.
 
 For each source file that is modified:
 
-- `{name}.txt` → backup `{name}.txt.bak`, then edit `{name}.txt` in place.
-- `{name}.srt` → backup `{name}.srt.bak`, then edit `{name}.srt` in place.
+- `{name}.txt` → edit `{name}.txt` in place.
+- `{name}.srt` → edit `{name}.srt` in place.
 
 Also write the correction report beside the primary input:
 
 - `{basename}-proofread.md`
 
-If only one input format exists, modify that file in place after backup and write the report. Do not fabricate the missing format unless the user asks.
+If only one input format exists, modify that file in place and write the report. Do not fabricate the missing format unless the user asks.
 
-Backup rules:
+Backup rule:
 
-- Never delete or overwrite an existing `.bak` file silently.
-- If a `.bak` file already exists, use a timestamped backup name such as `{name}.txt.bak-YYYYMMDD-HHMMSS` or `{name}.srt.bak-YYYYMMDD-HHMMSS`, or ask the user.
-- Keep the backups until the user confirms the corrections; do not remove them automatically.
+- Do not create `.bak` or other backup files beside the source files. Verification uses ephemeral snapshots in the system temporary directory only, deleted after verification.
 
 If the user explicitly asks for separate corrected copies instead of in-place edits:
 
@@ -294,11 +288,11 @@ After writing the files, present the result in the chat. The user explicitly wan
 
 Include:
 
-1. The resolved input paths, the modified output paths, and the backup paths.
+1. The resolved input paths and the modified output paths.
 2. The number of applied corrections and the number of items needing review.
 3. The **修改清单** table, using the same location format as the report: `00:01:23（cue 12）`. Do not replace the timestamp with a bare cue number. If it is very long, include every unique correction in compact form and point to the full report.
 4. The **待人工确认** list.
-5. A statement that the source files were modified in place and the backup paths (e.g. `{name}.txt.bak` and `{name}.srt.bak`). If separate corrected copies were requested instead, state that the originals were left untouched.
+5. A statement that the source files were modified in place and no backup files were created. If separate corrected copies were requested instead, state that the originals were left untouched.
 
 ## Example
 
@@ -339,18 +333,17 @@ Before delivering, check each item:
 - [ ] Every diff is logged in the report.
 - [ ] Each report row contains original text, correction, location, type, and rationale.
 - [ ] Uncertain items were left unchanged and listed under 待人工确认.
-- [ ] Every modified source file has a `.bak` backup created before editing.
-- [ ] No existing `.bak` file was overwritten silently.
+- [ ] No `.bak` or other backup files were created beside the source files.
+- [ ] Ephemeral verification snapshots were deleted after verification.
 - [ ] The source files were modified in place (or separate corrected copies were produced if the user asked for that).
-- [ ] The report states the modification mode and lists the backup paths.
+- [ ] The report states the modification mode.
 - [ ] Output filenames and overwrite behavior are correct.
 - [ ] Encoding and line endings were preserved.
 
 ## Restrictions
 
-- Never modify a source file without first creating a `.bak` backup.
-- Never overwrite an existing `.bak` file without consent.
-- Never delete a `.bak` backup automatically.
+- Never create `.bak` or other backup files beside the source files.
+- Never leave ephemeral verification snapshots behind.
 - Never change SRT timing or cue structure.
 - Never translate, summarize, paraphrase, or rewrite.
 - Never remove filler or spoken-language features.
