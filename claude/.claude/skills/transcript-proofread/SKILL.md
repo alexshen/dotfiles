@@ -1,6 +1,6 @@
 ---
 name: transcript-proofread
-description: Proofread Buzz-generated TXT and SRT transcripts, fix transcription errors consistently in both files, and produce a correction report listing every error and its fix. Use when the user asks to proofread, correct, clean up, or fix ASR/transcription errors in transcript files.
+description: Proofread Buzz-generated TXT and SRT transcripts, fix transcription errors consistently in both files, and present a correction list in chat without writing a Markdown report file. Use when the user asks to proofread, correct, clean up, or fix ASR/transcription errors in transcript files.
 argument-hint: "<input-path> [paired-path]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "<input-path> [paired-path]"
 
 ## Purpose
 
-Proofread automatic speech recognition (ASR) transcripts produced by Buzz or a similar tool, in paired TXT and SRT form. Correct transcription errors in both files consistently, preserve structure and timestamps, and produce a report listing every error and its correction.
+Proofread automatic speech recognition (ASR) transcripts produced by Buzz or a similar tool, in paired TXT and SRT form. Correct transcription errors in both files consistently, preserve structure and timestamps, and report every error and its correction in the chat response. Do not write a Markdown report file.
 
 This is a correction workflow. It is NOT summarization, translation, rewriting, style editing, or content generation.
 
@@ -19,7 +19,7 @@ This is a correction workflow. It is NOT summarization, translation, rewriting, 
 3. **Dual-format consistency**: TXT and SRT are two renderings of one transcription. A correction must be reflected in both files wherever the same text occurs.
 4. **Structure preservation**: never change SRT cue indices, timestamps, cue count, or ordering; never re-time.
 5. **No fabrication**: never guess a name, number, or term into the text. If the evidence is insufficient, leave it unchanged and flag it.
-6. **Traceability**: every changed string must appear in the correction report. No unlogged edits.
+6. **Traceability**: every changed string must appear in the correction list. No unlogged edits.
 7. **In-place edits without backups**: modify source files directly in place; do not create `.bak` or other backup files beside the source files.
 8. **No collateral editing**: do not remove filler, false starts, repetitions, colloquialisms, or dialect; do not normalize style.
 
@@ -40,9 +40,9 @@ Argument handling:
 - If the user gives a directory or a bare basename, resolve the pair before starting.
 - If several candidate pairs exist and the choice is ambiguous, ask.
 - Never silently pick an unrelated file.
-- If the two files are in different directories, ask where the correction report should be written; edit each source file in place.
+- If the two files are in different directories, edit each source file in place.
 
-Before reading, confirm the files exist and are readable. State the resolved input pair in the report.
+Before reading, confirm the files exist and are readable. State the resolved input pair in the chat response.
 
 ## Buzz-Specific Notes
 
@@ -126,7 +126,7 @@ Classify each candidate as:
 - **Keep**: plausible speech, dialect, filler, or intentional repetition.
 - **Flag**: a likely error whose correction is uncertain.
 
-Only **Apply** changes go into the edited files. **Flag** items go into the report's review section.
+Only **Apply** changes go into the edited files. **Flag** items go into the 待人工确认 section.
 
 ### Step 4: Apply corrections
 
@@ -182,70 +182,28 @@ Then:
 - Spot-check every numeric, name, and acronym correction against context.
 - Confirm encoding and line endings were preserved.
 
-Any diff that is not in the report is a defect: either log it or revert it.
+Any diff that is not in the correction list is a defect: either log it or revert it.
 
 Delete the ephemeral snapshots after verification. Do not leave backup files in the source directory.
 
-### Step 6: Write the correction report
+### Step 6: Present the correction list
 
-Default report path: same directory as the primary input, `{basename}-proofread.md`.
-
-Use this structure:
-
-```markdown
----
-type: transcript-proofreading
-source_txt: "{name}.txt"
-source_srt: "{name}.srt"
-proofread_date: YYYY-MM-DD
----
-
-# 转写校对报告：{name}
-
-## 1. 基本信息
-
-- 源文件：
-- 修改后文件（原地）：
-- 语言：
-- 时长 / cue 数量：
-- 已应用修改：N 处（唯一替换 M 条）
-- 待人工确认：K 处
-
-## 2. 校对原则
-
-- 只修正明确的转写错误，不改写、不润色、不删口语。
-- TXT 与 SRT 使用同一套修正。
-- SRT 的时间轴与 cue 结构未改动。
-- 无法确认的内容保持原样并列入待确认。
-- 直接原地修改源文件，不创建备份文件。
-
-## 3. 修改清单
+Do not write a `{basename}-proofread.md` (or any report) file. Present the correction list in the chat response. It contains the two tables defined by the Final Response section:
 
 | # | 类型 | 原文 | 修改后 | 位置 | 依据 | 置信度 |
 |---|---|---|---|---|---|---|
 | 1 | 专有名词 | ... | ... | 00:01:23（cue 12） | ... | 高 |
-...
-
-## 4. 待人工确认
 
 | # | 位置 | 原文 | 可能应为 | 原因 |
 |---|---|---|---|---|
-...
+| 1 | ... | ... | ... | ... |
 
-## 5. 统计
+List rules:
 
-| 类型 | 修改条数 | 出现次数 |
-|---|---|---|
-...
-```
-
-Report rules:
-
-- If only one format was provided, omit the missing `source_txt` or `source_srt` field from the frontmatter.
 - One row per **unique** correction. If the same error occurs N times, give the first location and list the other cue numbers/timestamps, or state "共 N 处".
 - `位置` must use the SRT timestamp **and** cue number when available, e.g. `00:01:23（cue 12）`; for TXT-only input use the line number. If both formats contain the text, include both locations when practical.
-- This location format applies to both `{basename}-proofread.md` and the chat output. Never show only a cue number in the chat when a timestamp is available.
-- Use `HH:MM:SS` (or `MM:SS` if the recording is under one hour) consistently in the report and the chat output. Never invent a timestamp.
+- Never show only a cue number when a timestamp is available.
+- Use `HH:MM:SS` (or `MM:SS` if the recording is under one hour) consistently. Never invent a timestamp.
 - `依据` should be short and concrete, for example: "后文 00:12:30 明确读出同一人名"; "上下文为货币金额"; "术语在全片中重复出现".
 - `置信度`: `高` / `中` / `低`.
   - `高`: unambiguous; apply.
@@ -253,7 +211,7 @@ Report rules:
   - `低`: do not apply; flag.
 - Escape `|` inside table cells as `\|`; use `<br>` for line breaks within a cell.
 - Do not claim a correction is certain when it is not.
-- If no errors are found, say so explicitly. Do not invent changes to fill the report.
+- If no errors are found, say so explicitly. Do not invent changes to fill the list.
 
 ## Output Files
 
@@ -264,11 +222,9 @@ For each source file that is modified:
 - `{name}.txt` → edit `{name}.txt` in place.
 - `{name}.srt` → edit `{name}.srt` in place.
 
-Also write the correction report beside the primary input:
+Do not write a `{basename}-proofread.md` report file. Present the correction list in the chat response only.
 
-- `{basename}-proofread.md`
-
-If only one input format exists, modify that file in place and write the report. Do not fabricate the missing format unless the user asks.
+If only one input format exists, modify that file in place and present the correction list. Do not fabricate the missing format unless the user asks.
 
 Backup rule:
 
@@ -278,9 +234,7 @@ If the user explicitly asks for separate corrected copies instead of in-place ed
 
 - Write `{basename}-proofread.txt` and/or `{basename}-proofread.srt`.
 - Leave the originals untouched.
-- State the chosen mode clearly in the report.
-
-If the report file already exists, do not overwrite it silently. Ask the user whether to replace it, create a timestamped version, or cancel.
+- State the chosen mode clearly in the chat response.
 
 ## Final Response
 
@@ -290,21 +244,21 @@ Include:
 
 1. The resolved input paths and the modified output paths.
 2. The number of applied corrections and the number of items needing review.
-3. The **修改清单** section, output in the exact Markdown format of the report's §3 (same heading, table header, separator row, columns, escaping, and row order):
+3. The **修改清单** section (same heading, table header, separator row, columns, escaping, and row order):
 
    ```markdown
-   ## 3. 修改清单
+   ## 修改清单
 
    | # | 类型 | 原文 | 修改后 | 位置 | 依据 | 置信度 |
    |---|---|---|---|---|---|---|
    | 1 | ... | ... | ... | 00:01:23（cue 12） | ... | 高 |
    ```
 
-   Use the same location format as the report: `00:01:23（cue 12）`. Do not replace the timestamp with a bare cue number. If it is very long, still include every unique correction and point to the full report.
-4. The **待人工确认** section, output in the exact Markdown format of the report's §4:
+   Use the location format `00:01:23（cue 12）`. Do not replace the timestamp with a bare cue number. If it is very long, still include every unique correction.
+4. The **待人工确认** section:
 
    ```markdown
-   ## 4. 待人工确认
+   ## 待人工确认
 
    | # | 位置 | 原文 | 可能应为 | 原因 |
    |---|---|---|---|---|
@@ -332,7 +286,7 @@ SRT after:
 这个方案由李工主导，主要解决的是带宽问题。
 ```
 
-Report row:
+Correction row:
 
 ```markdown
 | 1 | 同音/近音 | 贷宽 | 带宽 | 00:01:23（cue 12） | 上下文讨论网络方案 | 高 |
@@ -350,14 +304,14 @@ Before delivering, check each item:
 - [ ] TXT and SRT corrections are consistent.
 - [ ] SRT cue count, indices, timestamps, and order are unchanged.
 - [ ] The SRT validator passes.
-- [ ] Every diff is logged in the report.
-- [ ] Each report row contains original text, correction, location, type, and rationale.
+- [ ] Every diff is logged in the correction list.
+- [ ] Each correction row contains original text, correction, location, type, and rationale.
 - [ ] Uncertain items were left unchanged and listed under 待人工确认.
 - [ ] No `.bak` or other backup files were created beside the source files.
 - [ ] Ephemeral verification snapshots were deleted after verification.
 - [ ] The source files were modified in place (or separate corrected copies were produced if the user asked for that).
-- [ ] The report states the modification mode.
-- [ ] Output filenames and overwrite behavior are correct.
+- [ ] The chat response states the modification mode.
+- [ ] No `{basename}-proofread.md` or other report file was created.
 - [ ] Encoding and line endings were preserved.
 
 ## Restrictions
