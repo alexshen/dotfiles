@@ -290,8 +290,28 @@ Include:
 
 1. The resolved input paths and the modified output paths.
 2. The number of applied corrections and the number of items needing review.
-3. The **修改清单** table, using the same location format as the report: `00:01:23（cue 12）`. Do not replace the timestamp with a bare cue number. If it is very long, include every unique correction in compact form and point to the full report.
-4. The **待人工确认** list.
+3. The **修改清单** section, output in the exact Markdown format of the report's §3 (same heading, table header, separator row, columns, escaping, and row order):
+
+   ```markdown
+   ## 3. 修改清单
+
+   | # | 类型 | 原文 | 修改后 | 位置 | 依据 | 置信度 |
+   |---|---|---|---|---|---|---|
+   | 1 | ... | ... | ... | 00:01:23（cue 12） | ... | 高 |
+   ```
+
+   Use the same location format as the report: `00:01:23（cue 12）`. Do not replace the timestamp with a bare cue number. If it is very long, still include every unique correction and point to the full report.
+4. The **待人工确认** section, output in the exact Markdown format of the report's §4:
+
+   ```markdown
+   ## 4. 待人工确认
+
+   | # | 位置 | 原文 | 可能应为 | 原因 |
+   |---|---|---|---|---|
+   | 1 | ... | ... | ... | ... |
+   ```
+
+   If there are no items, keep the heading and table header and state explicitly that nothing needs review; do not invent rows.
 5. A statement that the source files were modified in place and no backup files were created. If separate corrected copies were requested instead, state that the originals were left untouched.
 
 ## Example
