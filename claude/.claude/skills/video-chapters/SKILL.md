@@ -78,11 +78,11 @@ Read the entire summary before selecting chapters.
    - a bold claim, e.g. `**跟大佬、跟博主下单的散户只是「局外人」。**`
    - immediately followed by the video time range for that claim, e.g.
      `（00:00–01:28）` or `（00:01:10–00:01:50）`
-   - followed by 2–5 sentences of supporting detail.
+   - followed by a detailed explanation (may span multiple paragraphs).
 3. For each item record:
    - the bold claim text;
    - the time range start and end;
-   - the supporting sentences (needed to choose a faithful short title).
+   - the explanation (needed to choose a faithful short title).
 4. Accept time range variants: full-width or ASCII parentheses, en dash,
    hyphen, em dash, `~`, or `至` between two timestamps; `MM:SS` or
    `HH:MM:SS`.
