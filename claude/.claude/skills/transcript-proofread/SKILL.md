@@ -188,7 +188,9 @@ Delete the ephemeral snapshots after verification. Do not leave backup files in 
 
 ### Step 6: Present the correction list
 
-Do not write a `{basename}-proofread.md` (or any report) file. Present the correction list in the chat response. It contains the two tables defined by the Final Response section:
+Do not write a `{basename}-proofread.md` (or any report) file. Present the correction list in the chat response. It contains the two tables defined by the Final Response section.
+
+**Output format is mandatory**: both lists must be Markdown tables with the exact header and separator rows shown below. Never render entries as field blocks, bullet lists, or numbered blocks (e.g. `#: 1` / `类型: ...` / `原文: ...` / `────`). Wide tables or long lists are not a reason to switch format; still output every row in the table.
 
 | # | 类型 | 原文 | 修改后 | 位置 | 依据 | 置信度 |
 |---|---|---|---|---|---|---|
@@ -255,6 +257,13 @@ Include:
    ```
 
    Use the location format `00:01:23（cue 12）`. Do not replace the timestamp with a bare cue number. If it is very long, still include every unique correction.
+
+   Hard format rules:
+   - The section body must be a Markdown table with the exact header `| # | 类型 | 原文 | 修改后 | 位置 | 依据 | 置信度 |` and separator `|---|---|---|---|---|---|---|`.
+   - Every correction must be one table row starting and ending with `|`. Never use field-block/list format such as `#: 1`, `类型: ...`, `原文: ...`, `位置: ...`, or `────────` separators.
+   - Never omit, reorder, or rename columns, and never split a correction across multiple lines outside a table row.
+   - If the content is too long for comfortable rendering, keep the table format and repeat the header row in additional tables; do not convert rows into lists.
+   - Heading must be exactly `## 修改清单`.
 4. The **待人工确认** section:
 
    ```markdown
@@ -265,7 +274,7 @@ Include:
    | 1 | ... | ... | ... | ... |
    ```
 
-   If there are no items, keep the heading and table header and state explicitly that nothing needs review; do not invent rows.
+   If there are no items, keep the heading and table header and state explicitly that nothing needs review; do not invent rows. The same hard format rules apply: exact heading `## 待人工确认`, exact table header and separator, one table row per item, never field-block/list format.
 5. A statement that the source files were modified in place and no backup files were created. If separate corrected copies were requested instead, state that the originals were left untouched.
 
 ## Example
@@ -306,6 +315,7 @@ Before delivering, check each item:
 - [ ] The SRT validator passes.
 - [ ] Every diff is logged in the correction list.
 - [ ] Each correction row contains original text, correction, location, type, and rationale.
+- [ ] The 修改清单 and 待人工确认 sections are rendered as Markdown tables with the exact headers, not field-block lists.
 - [ ] Uncertain items were left unchanged and listed under 待人工确认.
 - [ ] No `.bak` or other backup files were created beside the source files.
 - [ ] Ephemeral verification snapshots were deleted after verification.
