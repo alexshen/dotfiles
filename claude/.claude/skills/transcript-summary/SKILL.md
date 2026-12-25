@@ -144,14 +144,6 @@ Summarize the author's final position and the conclusions reached.
 - Do not repeat the full reasoning process.
 - Do not introduce new arguments.
 
-## 5. 值得进一步研究的问题
-
-List questions that arise naturally from the content.
-
-- Include only questions that are grounded in gaps, tensions, or unresolved issues in the source.
-- Do not invent controversies merely to fill this section.
-- Soft limit: if there are more than 6 questions, review whether some are minor variations of the same issue.
-
 ## Optional Section: 转写质量说明
 
 When the transcript is an automatic transcription, or contains obvious recognition errors, incomplete sentences, or uncertain proper nouns, numbers, or prices, add a short optional section near the beginning:
@@ -204,7 +196,6 @@ Before saving, check each item:
 - [ ] Each core point explains how the discussion develops and includes 1–2 key examples or author experiences per module where they carry real information, rather than a bare label.
 - [ ] Core points are not organized paragraph-by-paragraph, and any count above 10 items has been reviewed for over-splitting or mergeable repetition.
 - [ ] Important concepts include only concepts necessary for understanding the source, are defined once, and any count above 15 has been reviewed for inline explanation instead of separate listing.
-- [ ] Further questions are grounded in the source and any count above 6 has been reviewed for minor variations.
 - [ ] 3–5 timestamps have been spot-checked against the source; no fabricated timestamps.
 - [ ] Source link format is consistent: Vault double link or external relative link, not mixed.
 - [ ] Author opinions, factual statements, and the summarizer's interpretation are distinguished.
@@ -272,10 +263,6 @@ This skeleton shows the expected level of abstraction. It is not a template to f
 ## 4. 结论
 
 {作者最终立场，不重复论证过程。}
-
-## 5. 值得进一步研究的问题
-
-1. {由原文缺口自然引出的问题。}
 ```
 
 ## Restrictions
