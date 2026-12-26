@@ -21,7 +21,7 @@ This is a correction workflow. It is NOT summarization, translation, rewriting, 
 5. **No fabrication**: never guess a name, number, or term into the text. If the evidence is insufficient, leave it unchanged and flag it.
 6. **Traceability**: every changed string must appear in the correction list. No unlogged edits.
 7. **In-place edits without backups**: modify source files directly in place; do not create `.bak` or other backup files beside the source files.
-8. **No collateral editing**: do not remove filler, false starts, repetitions, colloquialisms, or dialect; do not normalize style.
+8. **No collateral editing**: keep false starts, repetitions, colloquialisms, and dialect; do not normalize style. Removing non-semantic filler interjections and cue-ending punctuation are the only intentional cleanups, and they follow the "Subtitle Cleanup Rules" section.
 
 ## Input
 
@@ -62,7 +62,7 @@ Do not:
 - summarize or outline the transcript;
 - translate it;
 - improve fluency, style, or grammar beyond fixing ASR errors;
-- remove filler words (嗯、啊、那个、you know), false starts, or repetitions that reflect actual speech;
+- remove fillers beyond the interjection cleanup defined in "Subtitle Cleanup Rules"; remove false starts or repetitions that reflect actual speech;
 - restructure sentences with heavy punctuation changes;
 - add speaker labels, headings, or commentary to the transcript;
 - change the speaker's wording into a more formal or "correct" register;
@@ -83,9 +83,35 @@ Correct only clear ASR errors. Typical categories:
 | 多字/漏字 | dropped or duplicated characters that make the phrase ungrammatical | Fix only when the intended phrase is clear |
 | 重复伪影 | exact ASR duplication (e.g. "的的"), not speech repetition | Remove and log |
 
+### Subtitle Cleanup Rules
+
+In addition to ASR error corrections, apply these two cleanups and log them in the correction list like any other change.
+
+**Cue-ending punctuation (SRT)**
+
+- Remove trailing punctuation from the last text line of each SRT cue: `。`, `，`, `、`, `；`, `：`, `！`, `？`, `…`, `,`, `.`, `!`, `?`, `;`, `:`.
+- Remove only punctuation at the very end of the cue text. Do not touch punctuation inside a cue or opening quotes/brackets.
+- Trim trailing whitespace left after removal.
+- Never delete a cue or leave its text empty; if a cue contains only punctuation, keep it unchanged and flag it.
+- This is an SRT formatting rule: do not strip punctuation at line or sentence ends in TXT. It is exempt from the TXT↔SRT identical-text rule.
+
+**Filler interjections (TXT and SRT)**
+
+- Remove hesitation/filler interjections such as 嗯、啊、哦、呃、额、唔、噢 (including repeated or stretched forms like 嗯嗯、啊啊) when they carry no meaning: utterance-initial hesitation, filled pauses between clauses, or standalone verbal tics.
+- Also remove the pause punctuation that becomes orphaned with the filler (e.g. `嗯，我们开始` → `我们开始`).
+- Keep interjections that carry meaning or pragmatic function, for example:
+  - 嗯/哦 as an affirmative or acknowledgement response (e.g. answering a question);
+  - 哦 as a realization marker (e.g. `哦，原来是这样`);
+  - sentence-final modal particles such as 啊、哦、呀 that shape tone or mood (e.g. `好啊`, `可以哦`);
+  - exclamations or emotional interjections (e.g. `啊！好疼`);
+  - interjections embedded in a word or fixed expression.
+- If a filler-only occurrence would leave a cue or TXT line empty, keep it unchanged and flag it.
+- When unsure whether an interjection is filler or meaningful, keep it and put it in 待人工确认.
+- Apply the same filler removals in TXT and SRT.
+
 Do not correct:
 
-- dialect, accent, or colloquial forms that are valid speech;
+- dialect, accent, or colloquial forms that are valid speech (outside the Subtitle Cleanup Rules);
 - 的/地/得, measure words, or punctuation preferences unless the current form is clearly an ASR error that affects meaning;
 - content that is merely awkward but plausible;
 - uncertain proper nouns or numbers by guessing.
@@ -123,7 +149,7 @@ Use the whole recording as context: a name introduced clearly later can disambig
 Classify each candidate as:
 
 - **Apply**: a clear ASR error with an unambiguous correction.
-- **Keep**: plausible speech, dialect, filler, or intentional repetition.
+- **Keep**: plausible speech, dialect, meaningful interjection, or intentional repetition.
 - **Flag**: a likely error whose correction is uncertain.
 
 Only **Apply** changes go into the edited files. **Flag** items go into the 待人工确认 section.
@@ -207,6 +233,7 @@ List rules:
 - Never show only a cue number when a timestamp is available.
 - Use `HH:MM:SS` (or `MM:SS` if the recording is under one hour) consistently. Never invent a timestamp.
 - `依据` should be short and concrete, for example: "后文 00:12:30 明确读出同一人名"; "上下文为货币金额"; "术语在全片中重复出现".
+- Cue-ending punctuation removals and filler removals are logged too; use 类型 `标点` and `语气词` respectively. Group identical removals and list all cue numbers/timestamps or state "共 N 处".
 - `置信度`: `高` / `中` / `低`.
   - `高`: unambiguous; apply.
   - `中`: probable; apply only when the change is a word-level homophone or term-spelling fix that cannot change the intended proposition. Otherwise flag.
@@ -309,7 +336,8 @@ Before delivering, check each item:
 - [ ] Both files were read fully, using overlapping chunks for long files.
 - [ ] TXT↔SRT alignment was established or explicitly declared impossible.
 - [ ] Only clear ASR errors were changed.
-- [ ] No filler, dialect, style, or content edits were made.
+- [ ] Only non-semantic filler interjections were removed; meaningful interjections, dialect, style, and content were preserved.
+- [ ] Trailing punctuation was removed from every SRT cue end, and no cue text became empty.
 - [ ] TXT and SRT corrections are consistent.
 - [ ] SRT cue count, indices, timestamps, and order are unchanged.
 - [ ] The SRT validator passes.
@@ -330,7 +358,9 @@ Before delivering, check each item:
 - Never leave ephemeral verification snapshots behind.
 - Never change SRT timing or cue structure.
 - Never translate, summarize, paraphrase, or rewrite.
-- Never remove filler or spoken-language features.
+- Never remove spoken-language features other than non-semantic filler interjections; never remove interjections that carry meaning.
+- Never strip punctuation inside an SRT cue or between cues; only trailing punctuation at the cue end.
+- Never delete a cue or leave cue text empty.
 - Never fabricate names, numbers, facts, or corrections.
 - Never silently "fix" uncertain text.
 - Never edit only one file of a pair unless the user asks.
